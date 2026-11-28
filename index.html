@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KENNED AI</title>
+<style>
+body {
+  margin: 0;
+  background: #050b19;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+}
+header {
+  color: #38baff;
+  font-size: 30px;
+  font-weight: bold;
+  padding: 30px;
+}
+.orb {
+  width: 180px;
+  height: 180px;
+  margin: 45px auto;
+  border-radius: 50%;
+  background: radial-gradient(circle,#b8f5ff,#078cff,#061b50);
+  box-shadow: 0 0 40px #008cff,0 0 90px #0055ff;
+  animation: pulse 2s infinite alternate;
+}
+@keyframes pulse {
+  to { transform: scale(1.08); }
+}
+h2 { color: #38baff; }
+button {
+  background: #087dff;
+  color: white;
+  border: 0;
+  border-radius: 30px;
+  padding: 18px 25px;
+  font-size: 17px;
+  margin: 12px;
+}
+#answer {
+  background: #101e35;
+  border: 1px solid #087dff;
+  border-radius: 15px;
+  padding: 20px;
+  margin: 25px;
+}
+</style>
+</head>
+<body>
+
+<header>KENNED AI</header>
+
+<div class="orb"></div>
+
+<h2>Sua assistente inteligente</h2>
+<p id="status">Olá! Eu sou a Kenned.</p>
+
+<button onclick="listen()">🎙 FALAR COM KENNED</button>
+
+<div id="answer">Estou pronta para conversar!</div>
+
+<script>
+function speak(text) {
+  document.getElementById("answer").innerText = text;
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "pt-BR";
+  speechSynthesis.speak(voice);
+}
+
+function listen() {
+  const API = window.SpeechRecognition ||
+              window.webkitSpeechRecognition;
+
+  if (!API) {
+    speak("Seu navegador não suporta reconhecimento de voz.");
+    return;
+  }
+
+  const recognition = new API();
+  recognition.lang = "pt-BR";
+
+  document.getElementById("status").innerText =
+    "Estou ouvindo...";
+
+  recognition.onresult = function(event) {
+    const command =
+      event.results[0][0].transcript.toLowerCase();
+
+    document.getElementById("status").innerText =
+      "Você disse: " + command;
+
+    if (command.includes("oi") ||
+        command.includes("olá")) {
+      speak("Olá! Como posso ajudar?");
+    } else if (command.includes("seu nome")) {
+      speak("Meu nome é Kenned AI!");
+    } else if (command.includes("horas")) {
+      speak("Agora são " +
+        new Date().toLocaleTimeString("pt-BR"));
+    } else if (command.includes("data")) {
+      speak("Hoje é " +
+        new Date().toLocaleDateString("pt-BR"));
+    } else if (command.includes("obrigado")) {
+      speak("Por nada! Estou aqui para ajudar.");
+    } else {
+      speak("Ainda estou aprendendo esse comando!");
+    }
+  };
+
+  recognition.onerror = function() {
+    speak("Não consegui ouvir. Tente novamente.");
+  };
+
+  recognition.start();
+}
+</script>
+</body>
+</html>
